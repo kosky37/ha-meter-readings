@@ -20,7 +20,8 @@
     "error": {
       "invalid_name": "Enter a name that contains letters or digits.",
       "invalid_unit": "This unit cannot be used for the selected meter type.",
-      "invalid_price_per": "Pricing per kWh is only available for gas meters measuring volume."
+      "invalid_price_per": "Pricing per kWh is only available for gas meters measuring volume.",
+      "invalid_price_per_electricity": "Electricity meters already measure in kWh — select \"Per meter unit\" instead."
     },
     "abort": {
       "already_configured": "A meter with this name already exists."
@@ -117,7 +118,8 @@
     "meter_type": {
       "options": {
         "gas": "Gas",
-        "water": "Water"
+        "water": "Water",
+        "electricity": "Electricity"
       }
     },
     "price_per": {
