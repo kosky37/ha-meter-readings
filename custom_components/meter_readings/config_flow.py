@@ -46,6 +46,7 @@ from .const import (
     CONF_UNIT,
     DOMAIN,
     METER_GAS,
+    METER_ELECTRICITY,
     METER_TYPES,
     PRICE_PER_KWH,
     PRICE_PER_OPTIONS,
@@ -89,6 +90,10 @@ class MeterReadingsConfigFlow(ConfigFlow, domain=DOMAIN):
                 errors[CONF_NAME] = "invalid_name"
             elif unit not in UNITS[meter_type]:
                 errors[CONF_UNIT] = "invalid_unit"
+            elif price_per == PRICE_PER_KWH and meter_type == METER_ELECTRICITY:
+                # Electricity is already in kWh — price per unit is the right choice,
+                # no m³→kWh conversion factor needed.
+                errors[CONF_PRICE_PER] = "invalid_price_per_electricity"
             elif price_per == PRICE_PER_KWH and (
                 meter_type != METER_GAS or unit == UnitOfEnergy.KILO_WATT_HOUR
             ):

@@ -9,7 +9,7 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.util import dt as dt_util
 
 from . import MeterConfigEntry
-from .const import METER_GAS
+from .const import METER_ELECTRICITY, METER_GAS, METER_WATER
 from .entity import MeterEntity
 from .meter import MeterData
 
@@ -36,11 +36,11 @@ class MeterValueSensor(MeterEntity, SensorEntity):
 
     def __init__(self, meter: MeterData) -> None:
         super().__init__(meter, "value")
-        self._attr_device_class = (
-            SensorDeviceClass.GAS
-            if meter.meter_type == METER_GAS
-            else SensorDeviceClass.WATER
-        )
+        self._attr_device_class = {
+            METER_GAS: SensorDeviceClass.GAS,
+            METER_WATER: SensorDeviceClass.WATER,
+            METER_ELECTRICITY: SensorDeviceClass.ENERGY,
+        }.get(meter.meter_type, SensorDeviceClass.ENERGY)
         self._attr_native_unit_of_measurement = meter.unit
 
     @property

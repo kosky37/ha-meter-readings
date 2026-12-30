@@ -43,7 +43,9 @@ HOUR = timedelta(hours=1)
 LINE_PATTERN = re.compile(
     r"^\s*(?P<date>\d{4}-\d{1,2}-\d{1,2}|\d{1,2}\.\d{1,2}\.\d{4})"
     r"(?:[ T](?P<time>\d{1,2}:\d{2}(?::\d{2})?))?"
-    r"\s*[,;\t ]\s*(?P<value>\d+(?:[.,]\d+)?)\s*$"
+    r"\s*[,;\t ]\s*(?P<value>\d+(?:[.,]\d+)?)"
+    r"(?:\s*[,;\t ]\s*(?P<reset>reset))?\s*$",
+    re.IGNORECASE,
 )
 
 
@@ -51,6 +53,10 @@ LINE_PATTERN = re.compile(
 class Reading:
     timestamp: datetime
     value: float
+    # True when this reading is the first value of a freshly installed meter.
+    # The counter started from (near) zero, so the drop from the previous
+    # reading is a meter swap — not negative consumption.
+    reset: bool = False
 
 
 @dataclass(frozen=True, order=True, slots=True)
@@ -106,7 +112,13 @@ def parse_readings(text: str) -> list[Reading]:
         except ServiceValidationError:
             errors.append(f"line {number}: invalid date '{match['date']}'")
             continue
-        readings.append(Reading(timestamp, float(match["value"].replace(",", "."))))
+        readings.append(
+            Reading(
+                timestamp,
+                float(match["value"].replace(",", ".")),
+                reset=match["reset"] is not None,
+            )
+        )
     if errors:
         raise ServiceValidationError("Could not import readings: " + "; ".join(errors))
     if not readings:
@@ -121,6 +133,10 @@ def validate_readings(readings: list[Reading], unit: str) -> None:
                 f"Reading at {format_local(reading.timestamp)} cannot be negative"
             )
     for previous, current in zip(readings, readings[1:]):
+        if current.reset:
+            # A meter swap: the new counter legitimately starts below the old
+            # one, so a lower value here is expected, not an error.
+            continue
         if current.value < previous.value:
             raise ServiceValidationError(
                 f"Reading {format_value(current.value)} {unit} at "
@@ -140,10 +156,13 @@ def _interpolate(
     if at >= second.timestamp:
         return second.value, totals[index + 1]
     fraction = (at - first.timestamp) / (second.timestamp - first.timestamp)
-    return (
-        first.value + fraction * (second.value - first.value),
-        totals[index] + fraction * (totals[index + 1] - totals[index]),
-    )
+    total = totals[index] + fraction * (totals[index + 1] - totals[index])
+    if second.reset:
+        # Don't interpolate the displayed meter value across a swap — the two
+        # readings belong to different physical meters. Hold the old value
+        # until the boundary; the cumulative total still advances smoothly.
+        return first.value, total
+    return first.value + fraction * (second.value - first.value), total
 
 
 def build_statistics(readings: list[Reading]) -> list[StatisticData]:
@@ -151,7 +170,14 @@ def build_statistics(readings: list[Reading]) -> list[StatisticData]:
         return []
     totals = [0.0]
     for previous, current in zip(readings, readings[1:]):
-        totals.append(totals[-1] + max(0.0, current.value - previous.value))
+        if current.reset:
+            # New meter: it started from zero, so consumption since the swap is
+            # the reading's own value. This keeps the cumulative total rising
+            # across a replacement instead of dropping.
+            delta = current.value
+        else:
+            delta = max(0.0, current.value - previous.value)
+        totals.append(totals[-1] + delta)
     last = readings[-1].timestamp
     hour = readings[0].timestamp.replace(minute=0)
     index = 0
@@ -269,7 +295,11 @@ class MeterData:
     async def async_load(self) -> None:
         data = await self._store.async_load() or {}
         self.readings = sorted(
-            Reading(dt_util.parse_datetime(item["timestamp"]), float(item["value"]))
+            Reading(
+                dt_util.parse_datetime(item["timestamp"]),
+                float(item["value"]),
+                reset=bool(item.get("reset", False)),
+            )
             for item in data.get("readings", [])
         )
         self.prices = sorted(
@@ -406,7 +436,11 @@ class MeterData:
         await self._store.async_save(
             {
                 "readings": [
-                    {"timestamp": r.timestamp.isoformat(), "value": r.value}
+                    {
+                        "timestamp": r.timestamp.isoformat(),
+                        "value": r.value,
+                        **({"reset": True} if r.reset else {}),
+                    }
                     for r in self.readings
                 ],
                 "prices": [

@@ -6,7 +6,7 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.util import dt as dt_util
 
 from . import MeterConfigEntry
-from .const import METER_GAS
+from .const import METER_ELECTRICITY, METER_GAS, METER_WATER
 from .entity import MeterEntity
 from .meter import MeterData
 
@@ -35,11 +35,11 @@ class MeterNewReadingNumber(MeterEntity, NumberEntity):
 
     def __init__(self, meter: MeterData) -> None:
         super().__init__(meter, "new_reading")
-        self._attr_device_class = (
-            NumberDeviceClass.GAS
-            if meter.meter_type == METER_GAS
-            else NumberDeviceClass.WATER
-        )
+        self._attr_device_class = {
+            METER_GAS: NumberDeviceClass.GAS,
+            METER_WATER: NumberDeviceClass.WATER,
+            METER_ELECTRICITY: NumberDeviceClass.ENERGY,
+        }.get(meter.meter_type)
         self._attr_native_unit_of_measurement = meter.unit
 
     @property

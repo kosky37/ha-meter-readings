@@ -23,10 +23,12 @@ ATTR_READING = "reading"
 ATTR_PRICE = "price"
 ATTR_FACTOR = "factor"
 ATTR_VALID_FROM = "valid_from"
+ATTR_RESET = "reset"
 
 METER_GAS = "gas"
 METER_WATER = "water"
-METER_TYPES = [METER_GAS, METER_WATER]
+METER_ELECTRICITY = "electricity"
+METER_TYPES = [METER_GAS, METER_WATER, METER_ELECTRICITY]
 
 UNITS = {
     METER_GAS: [
@@ -39,6 +41,11 @@ UNITS = {
         UnitOfVolume.LITERS,
         UnitOfVolume.CUBIC_FEET,
         UnitOfVolume.GALLONS,
+    ],
+    METER_ELECTRICITY: [
+        UnitOfEnergy.KILO_WATT_HOUR,
+        UnitOfEnergy.MEGA_WATT_HOUR,
+        UnitOfEnergy.WATT_HOUR,
     ],
 }
 ALL_UNITS = list(dict.fromkeys(unit for units in UNITS.values() for unit in units))

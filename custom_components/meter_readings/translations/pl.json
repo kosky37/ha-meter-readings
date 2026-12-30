@@ -66,7 +66,7 @@
       },
       "import_readings": {
         "title": "Importuj historyczne odczyty",
-        "description": "Jeden odczyt w wierszu: data z opcjonalną godziną, potem wartość. Przykłady:\n\n`2025-01-15 08:30, 1234.567`\n`2025-02-15;1250,1`\n`15.03.2025 1263.9`\n\nGodziny są w strefie czasowej Home Assistant. Odczyt z tą samą datą i godziną co istniejący zastępuje go.",
+        "description": "Jeden odczyt w wierszu: data z opcjonalną godziną, potem wartość. Przykłady:\n\n`2025-01-15 08:30, 1234.567`\n`2025-02-15;1250,1`\n`15.03.2025 1263.9`\n\nGodziny są w strefie czasowej Home Assistant. Odczyt z tą samą datą i godziną co istniejący zastępuje go.\n\nPo wymianie licznika dodaj `, reset` do pierwszego odczytu nowego licznika, aby zaakceptować jego niższą wartość i zachować ciągłość historii:\n\n`2025-06-28, 0.622, reset`",
         "data": {
           "readings": "Odczyty",
           "replace": "Zastąp wszystkie istniejące odczyty"

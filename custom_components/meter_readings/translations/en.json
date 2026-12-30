@@ -20,7 +20,8 @@
     "error": {
       "invalid_name": "Enter a name that contains letters or digits.",
       "invalid_unit": "This unit cannot be used for the selected meter type.",
-      "invalid_price_per": "Pricing per kWh is only available for gas meters measuring volume."
+      "invalid_price_per": "Pricing per kWh is only available for gas meters measuring volume.",
+      "invalid_price_per_electricity": "Electricity meters already measure in kWh — select \"Per meter unit\" instead."
     },
     "abort": {
       "already_configured": "A meter with this name already exists."
@@ -66,7 +67,7 @@
       },
       "import_readings": {
         "title": "Import historical readings",
-        "description": "One reading per line: a date with an optional time, then the value. Examples:\n\n`2025-01-15 08:30, 1234.567`\n`2025-02-15;1250,1`\n`15.03.2025 1263.9`\n\nTimes are in the Home Assistant time zone. A reading with the same date and time as an existing one replaces it.",
+        "description": "One reading per line: a date with an optional time, then the value. Examples:\n\n`2025-01-15 08:30, 1234.567`\n`2025-02-15;1250,1`\n`15.03.2025 1263.9`\n\nTimes are in the Home Assistant time zone. A reading with the same date and time as an existing one replaces it.\n\nAfter a meter replacement, add `, reset` to the first reading of the new meter so its lower value is accepted and the history stays continuous:\n\n`2025-06-28, 0.622, reset`",
         "data": {
           "readings": "Readings",
           "replace": "Replace all existing readings"
@@ -117,7 +118,8 @@
     "meter_type": {
       "options": {
         "gas": "Gas",
-        "water": "Water"
+        "water": "Water",
+        "electricity": "Electricity"
       }
     },
     "price_per": {
